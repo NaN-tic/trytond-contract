@@ -288,7 +288,7 @@ class Contract(RRuleMixin, Workflow, ModelSQL, ModelView):
             if name not in ('start_date', 'end_date'):
                 raise Exception('Bad argument')
             result[name] = dict((c, None) for c in contract_ids)
-        for sub_ids in grouped_slice(contract_ids):
+        for sub_ids in grouped_slice(contract_ids, count=1000):
             where = reduce_ids(line.contract, sub_ids)
             for name in names:
                 cursor.execute(*line.select(line.contract,
