@@ -1068,6 +1068,14 @@ class ContractConsumption(ModelSQL, ModelView):
         return super(ContractConsumption, cls).copy(
             consumptions, default=default)
 
+    def get_rec_name(self, name):
+        parts = []
+        if self.start_date is not None:
+            parts.append(str(self.start_date))
+        if self.end_date is not None:
+            parts.append(str(self.end_date))
+        return ' — '.join(parts) or super().get_rec_name(name)
+
 
 class CreateConsumptionsStart(ModelView):
     'Create Consumptions Start'
@@ -1326,6 +1334,15 @@ class ContractReview(Workflow, ModelSQL, ModelView):
                         review=review.rec_name))
         super().delete(reviews)
 
+    def get_rec_name(self, name):
+        parts = []
+        if self.state:
+            field = type(self).state
+            parts.append(field.translated().__get__(self, type(self)))
+        if self.review_date is not None:
+            parts.append(str(self.review_date))
+        return ' — '.join(parts) or super().get_rec_name(name)
+
 
 class ContractReviewLine(sequence_ordered(), ModelSQL, ModelView):
     'Contract Review Line'
@@ -1354,6 +1371,18 @@ class ContractReviewLine(sequence_ordered(), ModelSQL, ModelView):
         else:
             self.increase_percentage = round(((self.updated_price - self.price)
                 / self.price), price_digits[1])
+
+    def get_rec_name(self, name):
+        parts = []
+        if self.contract_line:
+            parts.append(self.contract_line.rec_name)
+        if self.price is not None:
+            parts.append(str(self.price))
+        return ' — '.join(parts) or super().get_rec_name(name)
+
+    @classmethod
+    def search_rec_name(cls, name, clause):
+        return [('contract_line.rec_name', *clause[1:])]
 
 
 class CreateReviewsStart(ModelView):
